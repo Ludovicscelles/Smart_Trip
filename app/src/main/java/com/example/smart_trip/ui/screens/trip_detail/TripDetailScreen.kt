@@ -17,10 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material3.Icon
-
 
 import androidx.compose.runtime.Composable
 
@@ -41,13 +41,15 @@ import com.example.smart_trip.ui.components.TripOverviewCard
 import com.example.smart_trip.ui.components.TripDatesCard
 import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
 import com.example.smart_trip.ui.components.FormatDateRange
+import com.example.smart_trip.ui.components.TripPlacesSection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.smart_trip.model.DestinationWeather
 import com.example.smart_trip.data.trips
+import com.example.smart_trip.data.places
 import com.example.smart_trip.R.drawable.default_image
-
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -106,10 +108,24 @@ fun TripDetailScreen (
                         painter = painterResource(
                             id = trip.imageResId ?: default_image
                         ),
-                        contentDescription = "Colisée de Rome vue à l'aube",
+                        contentDescription = null,
                         modifier = Modifier
                             .fillMaxWidth(),
                         contentScale = ContentScale.Crop,
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.3f to Color.Black.copy(alpha = 0.4f),
+                                        1.0f to Color.Black.copy(alpha = 0.8f)
+                                    )
+                                )
+                            )
                     )
 
                     Column(
@@ -219,6 +235,20 @@ fun TripDetailScreen (
                         )
                     )
                 }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp)
+                ) {
+                    TripPlacesSection(
+                        places = places.filter { it.tripId == trip.id },
+                        onSeeAllClick = {},
+                        onPlaceClick = {},
+                        onCheckedChange = { _, _ -> }
+                    )
+                }
+
 
             }
 

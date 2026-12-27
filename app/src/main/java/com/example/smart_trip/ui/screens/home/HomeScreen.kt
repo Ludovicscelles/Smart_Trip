@@ -36,7 +36,9 @@ import com.example.smart_trip.ui.theme.PalePurple
 import com.example.smart_trip.ui.theme.PaleBlue2
 import com.example.smart_trip.R.drawable.logo_smarttrip
 import com.example.smart_trip.R.drawable.notification_picto
+import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.data.trips
+
 
 
 
@@ -53,7 +55,7 @@ fun HomeScreen(
 
 ) {
 
-    val trip = trips[0]
+    val trip = trips[1]
 
     Column(
         modifier = Modifier
@@ -128,10 +130,10 @@ fun HomeScreen(
         }
 
         Image(
-            painterResource(
-                id = com.example.smart_trip.R.drawable.rome_nuit
+            painter = painterResource(
+                id = trip.imageResId ?: default_image,
             ),
-            contentDescription = "Colisée de Rome vue de nuit",
+            contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
@@ -530,7 +532,7 @@ fun HomeScreen(
             ) {
                 Image(
                     painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.lisbonne
+                        id = com.example.smart_trip.R.drawable.destination_lisbonne
                     ),
 
                     contentDescription = "Mes voyages",
