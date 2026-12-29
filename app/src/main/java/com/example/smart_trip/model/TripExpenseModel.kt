@@ -8,5 +8,7 @@ data class TripExpenseModel(
     val name: String,
     val amount: Double,
     val date: LocalDate,
+    val category: ExpenseCategory,
     val description: String? = null,
+    val currency: String = "EUR"
 )

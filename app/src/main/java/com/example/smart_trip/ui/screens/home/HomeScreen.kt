@@ -55,7 +55,7 @@ fun HomeScreen(
 
 ) {
 
-    val trip = trips[1]
+    val trip = trips[4]
 
     Column(
         modifier = Modifier
