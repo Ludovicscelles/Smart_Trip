@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 
 import com.example.smart_trip.ui.theme.PaleGray
 import com.example.smart_trip.ui.theme.Turquoise
@@ -40,7 +41,7 @@ import com.example.smart_trip.ui.components.TripDetailTopAppBar
 import com.example.smart_trip.ui.components.TripOverviewCard
 import com.example.smart_trip.ui.components.TripDatesCard
 import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
-import com.example.smart_trip.ui.components.FormatDateRange
+import com.example.smart_trip.utils.formatDateRange
 import com.example.smart_trip.ui.components.TripPlacesSection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -49,7 +50,9 @@ import androidx.compose.ui.unit.sp
 import com.example.smart_trip.model.DestinationWeather
 import com.example.smart_trip.data.trips
 import com.example.smart_trip.data.places
+import com.example.smart_trip.data.expenses
 import com.example.smart_trip.R.drawable.default_image
+import com.example.smart_trip.ui.components.TripExpensesSection
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -66,7 +69,15 @@ fun TripDetailScreen (
         return
     }
 
-    val (formattedStartDate, formattedEndDate) = FormatDateRange(
+    val tripPlaces = remember(places, trip.id) {
+        places.filter { it.tripId == trip.id }
+    }
+
+    val tripExpenses = remember(expenses, trip.id) {
+        expenses.filter { it.tripId == trip.id }
+    }
+
+    val (formattedStartDate, formattedEndDate) = formatDateRange(
         startDate = trip.startDate,
         endDate = trip.endDate
     )
@@ -110,7 +121,7 @@ fun TripDetailScreen (
                         ),
                         contentDescription = null,
                         modifier = Modifier
-                            .fillMaxWidth(),
+                            .fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
 
@@ -209,9 +220,9 @@ fun TripDetailScreen (
                         .padding(horizontal = 10.dp)
                 ) {
                     TripDatesCard(
-                        startDate = "12 Oct. 2025",
-                        endDate = "15 Oct. 2025",
-                        duration = "3 jours",
+                        startDate = formattedStartDate,
+                        endDate = formattedEndDate,
+                        duration = "${trip.durationDays} jours",
                         onEditClick = {}
                     )
                 }
@@ -223,7 +234,7 @@ fun TripDetailScreen (
                 ) {
                     CurrentWeatherGeneralCard(
                         weather = DestinationWeather(
-                            locationLabel = "Rome",
+                            locationLabel = trip.destination,
                             currentTemp = 25,
                             feelsLike = 28,
                             humidity = 60,
@@ -236,20 +247,18 @@ fun TripDetailScreen (
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 10.dp)
-                ) {
                     TripPlacesSection(
-                        places = places.filter { it.tripId == trip.id },
+                        places = tripPlaces,
                         onSeeAllClick = {},
                         onPlaceClick = {},
                         onCheckedChange = { _, _ -> }
                     )
-                }
 
-
+                    TripExpensesSection(
+                        expenses = tripExpenses,
+                        onSeeAllClick = {},
+                        onExpenseClick = {}
+                    )
             }
 
         }
