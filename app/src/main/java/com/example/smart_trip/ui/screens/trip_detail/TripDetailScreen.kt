@@ -54,34 +54,51 @@ import com.example.smart_trip.data.expenses
 import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.ui.components.TripExpensesSection
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun TripDetailScreen (
     onBackClick: () -> Unit,
     tripId: Long
 ) {
-
+    // Voyage
     val trip = trips.find { it.id == tripId }
 
+    // Si voyage null
     if (trip == null) {
         Text("Voyage introuvable")
         return
     }
 
+    // Lieux du voyage
     val tripPlaces = remember(places, trip.id) {
         places.filter { it.tripId == trip.id }
     }
 
+    // Dépenses du voyage
     val tripExpenses = remember(expenses, trip.id) {
         expenses.filter { it.tripId == trip.id }
     }
 
+    // Budget dépensé
+    val spentBudget = remember (tripExpenses) {
+        tripExpenses.sumOf { it.amount }
+    }
+
+    // Lieux du voyage
+    val totalPlaces = tripPlaces.size
+
+    // Lieux visités
+    val visitedPlaces = remember (tripPlaces) {
+        tripPlaces.count { it.isVisited }
+    }
+
+    // Dates du voyage
     val (formattedStartDate, formattedEndDate) = formatDateRange(
         startDate = trip.startDate,
         endDate = trip.endDate
     )
 
+    // Dimensions de l'interface
     val imageHeight = 280.dp
     val cardOverlap = 24.dp
 
@@ -102,7 +119,8 @@ fun TripDetailScreen (
                 .padding(
                     bottom = innerPadding.calculateBottomPadding()
                 )
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ){
@@ -157,7 +175,7 @@ fun TripDetailScreen (
                             fontSize = 40.sp
                         )
                         Text(
-                            text = "${formattedStartDate}-> ${formattedEndDate}",
+                            text = "$formattedStartDate -> $formattedEndDate",
                             color = Color.White,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
@@ -198,15 +216,15 @@ fun TripDetailScreen (
                         .fillMaxWidth()
                         .padding(
                             top = imageHeight - cardOverlap,
-                            start = 12.dp,
-                            end = 12.dp
+                            start = 16.dp,
+                            end = 16.dp
                         )
                 ) {
                     TripOverviewCard(
-                        initialBudget = 1000.0,
-                        spentBudget = 500.0,
-                        visitedPlaces = 3,
-                        totalPlaces = 5,
+                        initialBudget = trip.initialBudget,
+                        spentBudget = spentBudget,
+                        visitedPlaces = visitedPlaces,
+                        totalPlaces = totalPlaces,
                         onEditClick = {}
                     )
 
@@ -217,7 +235,7 @@ fun TripDetailScreen (
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = 16.dp)
                 ) {
                     TripDatesCard(
                         startDate = formattedStartDate,
@@ -230,7 +248,7 @@ fun TripDetailScreen (
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = 16.dp)
                 ) {
                     CurrentWeatherGeneralCard(
                         weather = DestinationWeather(
