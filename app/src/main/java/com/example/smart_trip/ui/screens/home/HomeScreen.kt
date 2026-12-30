@@ -11,26 +11,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smart_trip.ui.theme.Turquoise
 import com.example.smart_trip.ui.theme.PaleGray
-import com.example.smart_trip.ui.theme.BrightBlue
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.runtime.remember
-import com.example.smart_trip.ui.theme.PaleGreen
-import com.example.smart_trip.ui.theme.PaleOrange
-import com.example.smart_trip.ui.theme.PalePurple
-import com.example.smart_trip.ui.theme.PaleBlue2
 import com.example.smart_trip.R.drawable.logo_smarttrip
 import com.example.smart_trip.R.drawable.notification_picto
 import com.example.smart_trip.R.drawable.default_image
@@ -39,9 +30,11 @@ import com.example.smart_trip.data.places
 import com.example.smart_trip.data.trips
 import com.example.smart_trip.model.DestinationWeather
 import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
+import com.example.smart_trip.ui.components.QuickActionsCard
 import com.example.smart_trip.ui.components.SectionHeader
 import com.example.smart_trip.ui.components.TripSummaryCard
 import com.example.smart_trip.utils.getTripSummary
+import com.example.smart_trip.R
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -54,10 +47,9 @@ fun HomeScreen(
     onViewDetailTrip: (Long) -> Unit,
     onViewAllTrips: () -> Unit,
     onViewWeather: () -> Unit,
+) {
 
-    ) {
-
-    val trip = trips[4]
+    val trip = trips[0]
 
     // Calculate trip summary
     val tripSummary = remember(trip, places, expenses) {
@@ -116,7 +108,6 @@ fun HomeScreen(
         SectionHeader(
             title = "Prochain Voyage",
             onActionClick = { onViewDetailTrip(trip.id) },
-            modifier = Modifier.weight(1f)
         )
 
         Image(
@@ -146,7 +137,6 @@ fun HomeScreen(
             title = "Météo à ${trip.destination}",
             actionText = "Voir plus",
             onActionClick = { onViewWeather() },
-            modifier = Modifier.weight(1f)
         )
 
         Box(
@@ -172,164 +162,28 @@ fun HomeScreen(
             modifier = Modifier.height(16.dp)
         )
 
-        Text(
-            text = "Actions rapides",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold
+       SectionHeader(
+            title = "Actions rapides"
         )
 
         Spacer(
             modifier = Modifier.height(10.dp)
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(color = PaleGreen)
-                    .clickable { onAddATrip() }
-                    .padding(horizontal = 4.dp, vertical = 8.dp)
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.suitcase_icon
-                    ),
-                    contentDescription = "Ajouter un voyage",
-                    modifier = Modifier
-                        .size(32.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Nouveau\nvoyage",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 15.sp
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(color = PaleBlue2)
-                    .clickable { onAddPlace() }
-                    .padding(horizontal = 4.dp, vertical = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Place,
-                    "Ajouter un lieu",
-                    modifier = Modifier.size(32.dp),
-                    tint = BrightBlue,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Ajouter\nun lieu",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 15.sp
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(color = PaleOrange)
-                    .clickable { onAddExpense() }
-                    .padding(horizontal = 4.dp, vertical = 8.dp)
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.plus
-                    ),
-                    contentDescription = "Ajouter une dépense",
-                    modifier = Modifier
-                        .size(28.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Ajouter\nune dépense",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 15.sp
-                )
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(color = PalePurple)
-                    .clickable { onAddPhoto() }
-                    .padding(horizontal = 4.dp, vertical = 8.dp)
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.camera
-                    ),
-                    contentDescription = "Ajouter une photo",
-                    modifier = Modifier
-                        .size(32.dp)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Ajouter\nune photo",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 15.sp
-                )
-            }
-
-        }
+        QuickActionsCard(
+            onAddATrip = onAddATrip,
+            onAddPlace = onAddPlace,
+            onAddExpense = onAddExpense,
+            onAddPhoto = onAddPhoto,
+        )
 
         Spacer(
             modifier = Modifier.height(16.dp)
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Mes voyages",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            TextButton(
-                onClick = { onViewAllTrips() }
-            ) {
-                Text(
-                    text = "Voir tout >",
-                    color = Turquoise
-                )
-            }
-
-
-        }
+        SectionHeader(
+            title = "Mes voyages"
+        )
 
         Row(
             modifier = Modifier
@@ -346,7 +200,7 @@ fun HomeScreen(
             ) {
                 Image(
                     painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.destination_lisbonne
+                        id = R.drawable.destination_lisbonne
                     ),
 
                     contentDescription = "Mes voyages",
