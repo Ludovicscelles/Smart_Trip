@@ -24,10 +24,12 @@ fun TripPlacesSection(
     onCheckedChange: (TripPlaceModel, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+        val extractPlaces = places.take(3)
+
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(horizontal = 16.dp)
         ) {
            SectionHeader(
                 title = "Lieux à visiter",
@@ -54,13 +56,14 @@ fun TripPlacesSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        places.take(3).forEach { tripPlace ->
+                        extractPlaces.forEachIndexed { index, place ->
                             TripPlaceItem(
-                                place = tripPlace,
-                                onClick = { onPlaceClick(tripPlace) },
+                                place = place,
+                                onClick = { onPlaceClick(place) },
                                 onVisitedChange = { visited ->
-                                    onCheckedChange(tripPlace, visited)
+                                    onCheckedChange(place, visited)
                                 },
+                                showDivider = index < extractPlaces.size - 1
                             )
                         }
                     }

@@ -54,7 +54,7 @@ fun TripExpensesSection(
                 if (recentExpenses.isEmpty()) {
                     Text(
                         text = "Aucune dépense ajoutée pour ce voyage.",
-                        modifier = Modifier.padding(16.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

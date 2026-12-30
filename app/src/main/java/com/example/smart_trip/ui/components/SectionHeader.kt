@@ -51,7 +51,7 @@ fun SectionHeader(
                     text = "$actionText >",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp
+                        fontSize = 16.sp
                     ),
                     color = Turquoise,
                 )

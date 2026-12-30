@@ -38,24 +38,23 @@ import com.example.smart_trip.R.drawable.logo_smarttrip
 import com.example.smart_trip.R.drawable.notification_picto
 import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.data.trips
-
-
+import com.example.smart_trip.ui.components.SectionHeader
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreen(
-    onAddATrip:() -> Unit,
-    onAddPlace:() -> Unit,
-    onAddExpense:() -> Unit,
-    onAddPhoto:() -> Unit,
-    onViewDetailTrip:(Long) -> Unit,
-    onViewAllTrips:() -> Unit,
-    onViewWeather:() -> Unit,
+    onAddATrip: () -> Unit,
+    onAddPlace: () -> Unit,
+    onAddExpense: () -> Unit,
+    onAddPhoto: () -> Unit,
+    onViewDetailTrip: (Long) -> Unit,
+    onViewAllTrips: () -> Unit,
+    onViewWeather: () -> Unit,
 
-) {
+    ) {
 
-    val trip = trips[4]
+    val trip = trips[3]
 
     Column(
         modifier = Modifier
@@ -103,31 +102,14 @@ fun HomeScreen(
             fontSize = 16.sp,
             fontWeight = FontWeight.Normal,
             color = Color.Gray
-            )
+        )
         Spacer(modifier = Modifier.height(20.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Prochain Voyage",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-
-
+        SectionHeader(
+                title = "Prochain Voyage",
+                onActionClick = { onViewDetailTrip(trip.id) },
+                modifier = Modifier.weight(1f)
             )
-            TextButton(
-                onClick = { onViewDetailTrip(trip.id) }
-            ) {
-                Text(
-                    text = "Voir tout >",
-                    color = Turquoise
-                )
-            }
-
-        }
 
         Image(
             painter = painterResource(
@@ -154,36 +136,36 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Budget restant
-           Row(
-               verticalAlignment = Alignment.CenterVertically
-           ) {
-               Image(
-                   painter = painterResource(
-                       id = com.example.smart_trip.R.drawable.suitcase_icon
-                   ),
-                   contentDescription = "Budget",
-                   modifier = Modifier
-                       .size(28.dp)
-               )
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(
+                        id = com.example.smart_trip.R.drawable.suitcase_icon
+                    ),
+                    contentDescription = "Budget",
+                    modifier = Modifier
+                        .size(28.dp)
+                )
 
-               Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-               Column(
-                   horizontalAlignment = Alignment.Start
-               ) {
-                   Text(
-                       text = "620 €",
-                       fontWeight = FontWeight.Bold,
-                       lineHeight = 18.sp
-                   )
+                Column(
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "620 €",
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 18.sp
+                    )
 
-                   Text(
-                       text = "restant",
-                       fontSize = 12.sp,
-                       lineHeight = 14.sp
-                   )
-               }
-           }
+                    Text(
+                        text = "restant",
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp
+                    )
+                }
+            }
 
             VerticalDivider(
                 modifier = Modifier.height(35.dp),
@@ -340,7 +322,7 @@ fun HomeScreen(
                     "Lieu visité",
                     modifier = Modifier.size(20.dp),
 
-                )
+                    )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Rome  >",
@@ -383,7 +365,7 @@ fun HomeScreen(
                     .height(100.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(color = PaleGreen)
-                    .clickable { onAddATrip()}
+                    .clickable { onAddATrip() }
                     .padding(horizontal = 4.dp, vertical = 8.dp)
             ) {
                 Image(
@@ -412,7 +394,7 @@ fun HomeScreen(
                     .height(100.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(color = PaleBlue2)
-                    .clickable { onAddPlace()}
+                    .clickable { onAddPlace() }
                     .padding(horizontal = 4.dp, vertical = 8.dp)
             ) {
                 Icon(
@@ -439,7 +421,7 @@ fun HomeScreen(
                     .height(100.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(color = PaleOrange)
-                    .clickable { onAddExpense()}
+                    .clickable { onAddExpense() }
                     .padding(horizontal = 4.dp, vertical = 8.dp)
             ) {
                 Image(
@@ -468,7 +450,7 @@ fun HomeScreen(
                     .height(100.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(color = PalePurple)
-                    .clickable { onAddPhoto()}
+                    .clickable { onAddPhoto() }
                     .padding(horizontal = 4.dp, vertical = 8.dp)
             ) {
                 Image(
@@ -540,8 +522,8 @@ fun HomeScreen(
                         .height(60.dp)
                         .clip(
                             RoundedCornerShape(
-                            topStart = 10.dp,
-                            bottomStart = 10.dp,
+                                topStart = 10.dp,
+                                bottomStart = 10.dp,
                             )
                         )
                 )
@@ -573,11 +555,8 @@ fun HomeScreen(
                     text = ">",
                     fontSize = 32.sp,
                     lineHeight = 20.sp
-
                 )
             }
         }
-
     }
-
 }
