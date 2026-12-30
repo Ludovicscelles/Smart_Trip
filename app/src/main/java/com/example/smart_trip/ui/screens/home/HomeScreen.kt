@@ -26,11 +26,9 @@ import com.example.smart_trip.ui.theme.PaleGray
 import com.example.smart_trip.ui.theme.PaleBlue
 import com.example.smart_trip.ui.theme.BrightBlue
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.WorkOutline
 import com.example.smart_trip.ui.theme.PaleGreen
-import com.example.smart_trip.ui.theme.PaleYellow
 import com.example.smart_trip.ui.theme.PaleOrange
 import com.example.smart_trip.ui.theme.PalePurple
 import com.example.smart_trip.ui.theme.PaleBlue2
@@ -38,6 +36,8 @@ import com.example.smart_trip.R.drawable.logo_smarttrip
 import com.example.smart_trip.R.drawable.notification_picto
 import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.data.trips
+import com.example.smart_trip.model.DestinationWeather
+import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
 import com.example.smart_trip.ui.components.SectionHeader
 
 
@@ -244,96 +244,30 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Météo à Rome",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+        SectionHeader(
+            title = "Météo à ${trip.destination}",
+            actionText = "Voir plus",
+            onActionClick = { onViewWeather() },
+            modifier = Modifier.weight(1f)
+        )
 
-
-            )
-            TextButton(
-                onClick = { onViewWeather() }
-            ) {
-                Text(
-                    text = "Voir plus >",
-                    color = Turquoise
-                )
-            }
-        }
-
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(65.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(PaleYellow)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.sun
-                    ),
-                    contentDescription = "Météo",
-                    modifier = Modifier
-                        .size(50.dp)
+            CurrentWeatherGeneralCard(
+                weather = DestinationWeather(
+                    locationLabel = trip.destination,
+                    currentTemp = 25,
+                    feelsLike = 28,
+                    humidity = 60,
+                    windSpeed = 5,
+                    dailyForecast = listOf(),
+                    hourlyForecast = listOf(),
+                    tips = listOf(),
+                    condition = "Ensoleillé",
                 )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "24°C",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 24.sp
-                    )
-
-                    Text(
-                        text = "Ensoleillé",
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp
-                    )
-                }
-            }
-
-            VerticalDivider(
-                modifier = Modifier.height(35.dp),
-                thickness = 1.dp,
-                color = Color.LightGray
             )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MyLocation,
-                    "Lieu visité",
-                    modifier = Modifier.size(20.dp),
-
-                    )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Rome  >",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 14.sp
-
-                )
-            }
-
-
         }
 
         Spacer(
