@@ -23,11 +23,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.smart_trip.ui.theme.Turquoise
 import com.example.smart_trip.ui.theme.PaleGray
-import com.example.smart_trip.ui.theme.PaleBlue
 import com.example.smart_trip.ui.theme.BrightBlue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.WorkOutline
+import androidx.compose.runtime.remember
 import com.example.smart_trip.ui.theme.PaleGreen
 import com.example.smart_trip.ui.theme.PaleOrange
 import com.example.smart_trip.ui.theme.PalePurple
@@ -35,10 +34,14 @@ import com.example.smart_trip.ui.theme.PaleBlue2
 import com.example.smart_trip.R.drawable.logo_smarttrip
 import com.example.smart_trip.R.drawable.notification_picto
 import com.example.smart_trip.R.drawable.default_image
+import com.example.smart_trip.data.expenses
+import com.example.smart_trip.data.places
 import com.example.smart_trip.data.trips
 import com.example.smart_trip.model.DestinationWeather
 import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
 import com.example.smart_trip.ui.components.SectionHeader
+import com.example.smart_trip.ui.components.TripSummaryCard
+import com.example.smart_trip.utils.getTripSummary
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -54,7 +57,12 @@ fun HomeScreen(
 
     ) {
 
-    val trip = trips[3]
+    val trip = trips[4]
+
+    // Calculate trip summary
+    val tripSummary = remember(trip, places, expenses) {
+        getTripSummary(trip, places, expenses)
+    }
 
     Column(
         modifier = Modifier
@@ -106,10 +114,10 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         SectionHeader(
-                title = "Prochain Voyage",
-                onActionClick = { onViewDetailTrip(trip.id) },
-                modifier = Modifier.weight(1f)
-            )
+            title = "Prochain Voyage",
+            onActionClick = { onViewDetailTrip(trip.id) },
+            modifier = Modifier.weight(1f)
+        )
 
         Image(
             painter = painterResource(
@@ -125,122 +133,12 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(65.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(PaleBlue)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Budget restant
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = com.example.smart_trip.R.drawable.suitcase_icon
-                    ),
-                    contentDescription = "Budget",
-                    modifier = Modifier
-                        .size(28.dp)
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "620 €",
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 18.sp
-                    )
-
-                    Text(
-                        text = "restant",
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp
-                    )
-                }
-            }
-
-            VerticalDivider(
-                modifier = Modifier.height(35.dp),
-                thickness = 1.dp,
-                color = Color.LightGray
-            )
-
-            // Lieux visités
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Icon(
-                    imageVector = Icons.Default.Place,
-                    "Lieux visités",
-                    modifier = Modifier.size(28.dp),
-                    tint = BrightBlue,
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "2 / 5",
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 18.sp
-                    )
-
-                    Text(
-                        text = "lieux visités",
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp
-                    )
-                }
-            }
-
-            VerticalDivider(
-                modifier = Modifier.height(35.dp),
-                thickness = 1.dp,
-                color = Color.LightGray
-            )
-
-            // Jours de voyage
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Icon(
-                    imageVector = Icons.Default.WorkOutline,
-                    "Nombre de jours",
-                    modifier = Modifier.size(28.dp)
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "6 jours",
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 18.sp
-                    )
-
-                    Text(
-                        text = "de voyage",
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp
-                    )
-                }
-            }
-
-        }
+        TripSummaryCard(
+            remainingBudget = tripSummary.remainingBudget,
+            visitedPlaces = tripSummary.visitedPlaces,
+            totalPlaces = tripSummary.totalPlaces,
+            durationDays = trip.durationDays
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
