@@ -53,6 +53,7 @@ import com.example.smart_trip.data.places
 import com.example.smart_trip.data.expenses
 import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.ui.components.TripExpensesSection
+import com.example.smart_trip.utils.getTripSummary
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -69,27 +70,9 @@ fun TripDetailScreen (
         return
     }
 
-    // Lieux du voyage
-    val tripPlaces = remember(places, trip.id) {
-        places.filter { it.tripId == trip.id }
-    }
-
-    // Dépenses du voyage
-    val tripExpenses = remember(expenses, trip.id) {
-        expenses.filter { it.tripId == trip.id }
-    }
-
-    // Budget dépensé
-    val spentBudget = remember (tripExpenses) {
-        tripExpenses.sumOf { it.amount }
-    }
-
-    // Lieux du voyage
-    val totalPlaces = tripPlaces.size
-
-    // Lieux visités
-    val visitedPlaces = remember (tripPlaces) {
-        tripPlaces.count { it.isVisited }
+    // Calculate data Trip
+    val tripSummary = remember(trip, places, expenses) {
+        getTripSummary(trip, places, expenses)
     }
 
     // Dates du voyage
@@ -222,9 +205,9 @@ fun TripDetailScreen (
                 ) {
                     TripOverviewCard(
                         initialBudget = trip.initialBudget,
-                        spentBudget = spentBudget,
-                        visitedPlaces = visitedPlaces,
-                        totalPlaces = totalPlaces,
+                        spentBudget = tripSummary.spentBudget,
+                        visitedPlaces = tripSummary.visitedPlaces,
+                        totalPlaces = tripSummary.totalPlaces,
                         onEditClick = {}
                     )
 
@@ -266,14 +249,14 @@ fun TripDetailScreen (
                 }
 
                     TripPlacesSection(
-                        places = tripPlaces,
+                        places = tripSummary.places,
                         onSeeAllClick = {},
                         onPlaceClick = {},
                         onCheckedChange = { _, _ -> }
                     )
 
                     TripExpensesSection(
-                        expenses = tripExpenses,
+                        expenses = tripSummary.expenses,
                         onSeeAllClick = {},
                         onExpenseClick = {}
                     )
