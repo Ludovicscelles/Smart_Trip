@@ -19,7 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.smart_trip.ui.theme.Turquoise
 import com.example.smart_trip.ui.theme.PaleGray
 import androidx.compose.runtime.remember
 import com.example.smart_trip.R.drawable.logo_smarttrip
@@ -34,8 +33,8 @@ import com.example.smart_trip.ui.components.QuickActionsCard
 import com.example.smart_trip.ui.components.SectionHeader
 import com.example.smart_trip.ui.components.TripSummaryCard
 import com.example.smart_trip.utils.getTripSummary
-import com.example.smart_trip.R
-
+import com.example.smart_trip.ui.components.TripListItem
+import java.time.LocalDate
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -50,6 +49,10 @@ fun HomeScreen(
 ) {
 
     val trip = trips[0]
+
+    val lastTrip = trips
+        .filter { it.endDate.isBefore(LocalDate.now()) }
+        .maxByOrNull { it.endDate }
 
     // Calculate trip summary
     val tripSummary = remember(trip, places, expenses) {
@@ -128,7 +131,8 @@ fun HomeScreen(
             remainingBudget = tripSummary.remainingBudget,
             visitedPlaces = tripSummary.visitedPlaces,
             totalPlaces = tripSummary.totalPlaces,
-            durationDays = trip.durationDays
+            durationDays = trip.durationDays,
+            currency = trip.currency
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -162,7 +166,7 @@ fun HomeScreen(
             modifier = Modifier.height(16.dp)
         )
 
-       SectionHeader(
+        SectionHeader(
             title = "Actions rapides"
         )
 
@@ -182,67 +186,18 @@ fun HomeScreen(
         )
 
         SectionHeader(
-            title = "Mes voyages"
+            title = "Mes voyages",
+            actionText = "Voir tout",
+            onActionClick = onViewAllTrips
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(65.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.White)
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = R.drawable.destination_lisbonne
-                    ),
-
-                    contentDescription = "Mes voyages",
-                    modifier = Modifier
-                        .height(60.dp)
-                        .clip(
-                            RoundedCornerShape(
-                                topStart = 10.dp,
-                                bottomStart = 10.dp,
-                            )
-                        )
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "Lisbonne",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        lineHeight = 24.sp
-                    )
-
-                    Text(
-                        text = "4 déc. -> 8 déc. 2026",
-                        fontSize = 16.sp,
-                        lineHeight = 14.sp
-                    )
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = ">",
-                    fontSize = 32.sp,
-                    lineHeight = 20.sp
-                )
-            }
+        if (lastTrip != null) {
+            TripListItem(
+                trip = lastTrip,
+                onClick = {onViewDetailTrip(lastTrip.id)},
+            )
+        } else {
+            Text(text = "Aucun Voyage à afficher.")
         }
     }
 }
