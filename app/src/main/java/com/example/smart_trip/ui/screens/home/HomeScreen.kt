@@ -34,7 +34,8 @@ import com.example.smart_trip.ui.components.SectionHeader
 import com.example.smart_trip.ui.components.TripSummaryCard
 import com.example.smart_trip.utils.getTripSummary
 import com.example.smart_trip.ui.components.TripListItem
-import java.time.LocalDate
+import com.example.smart_trip.utils.getLastCompletedTrip
+import com.example.smart_trip.utils.getNextTrip
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -48,156 +49,172 @@ fun HomeScreen(
     onViewWeather: () -> Unit,
 ) {
 
-    val trip = trips[0]
+    val nextTrip = getNextTrip(trips)
 
-    val lastTrip = trips
-        .filter { it.endDate.isBefore(LocalDate.now()) }
-        .maxByOrNull { it.endDate }
+    val lastTrip = getLastCompletedTrip(trips)
 
-    // Calculate trip summary
-    val tripSummary = remember(trip, places, expenses) {
-        getTripSummary(trip, places, expenses)
-    }
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = PaleGray,
+    ) { innerPadding ->
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(PaleGray)
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-    ) {
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(
-                painter = painterResource(
-                    id = logo_smarttrip
-                ),
-                contentDescription = "Logo SmartTrip",
-                modifier = Modifier
-                    .height(50.dp),
-                contentScale = ContentScale.Fit
-            )
-            Image(
-                painter = painterResource(
-                    id = notification_picto
-                ),
-                contentDescription = "Notifications",
-                modifier = Modifier
-                    .height(30.dp),
-                contentScale = ContentScale.Fit
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Bonjour Lucie !",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Prête pour la prochaine aventure ?",
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Normal,
-            color = Color.Gray
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-
-        SectionHeader(
-            title = "Prochain Voyage",
-            onActionClick = { onViewDetailTrip(trip.id) },
-        )
-
-        Image(
-            painter = painterResource(
-                id = trip.imageResId ?: default_image,
-            ),
-            contentDescription = null,
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(10.dp)),
-            contentScale = ContentScale.Crop
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        TripSummaryCard(
-            remainingBudget = tripSummary.remainingBudget,
-            visitedPlaces = tripSummary.visitedPlaces,
-            totalPlaces = tripSummary.totalPlaces,
-            durationDays = trip.durationDays,
-            currency = trip.currency
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SectionHeader(
-            title = "Météo à ${trip.destination}",
-            actionText = "Voir plus",
-            onActionClick = { onViewWeather() },
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(PaleGray)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
         ) {
-            CurrentWeatherGeneralCard(
-                weather = DestinationWeather(
-                    locationLabel = trip.destination,
-                    currentTemp = 25,
-                    feelsLike = 28,
-                    humidity = 60,
-                    windSpeed = 5,
-                    dailyForecast = listOf(),
-                    hourlyForecast = listOf(),
-                    tips = listOf(),
-                    condition = "Ensoleillé",
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(
+                        id = logo_smarttrip
+                    ),
+                    contentDescription = "Logo SmartTrip",
+                    modifier = Modifier
+                        .height(50.dp),
+                    contentScale = ContentScale.Fit
                 )
+                Image(
+                    painter = painterResource(
+                        id = notification_picto
+                    ),
+                    contentDescription = "Notifications",
+                    modifier = Modifier
+                        .height(30.dp),
+                    contentScale = ContentScale.Fit
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Bonjour Lucie !",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+
             )
-        }
-
-        Spacer(
-            modifier = Modifier.height(16.dp)
-        )
-
-        SectionHeader(
-            title = "Actions rapides"
-        )
-
-        Spacer(
-            modifier = Modifier.height(10.dp)
-        )
-
-        QuickActionsCard(
-            onAddATrip = onAddATrip,
-            onAddPlace = onAddPlace,
-            onAddExpense = onAddExpense,
-            onAddPhoto = onAddPhoto,
-        )
-
-        Spacer(
-            modifier = Modifier.height(16.dp)
-        )
-
-        SectionHeader(
-            title = "Mes voyages",
-            actionText = "Voir tout",
-            onActionClick = onViewAllTrips
-        )
-
-        if (lastTrip != null) {
-            TripListItem(
-                trip = lastTrip,
-                onClick = {onViewDetailTrip(lastTrip.id)},
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Prête pour la prochaine aventure ?",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = Color.Gray
             )
-        } else {
-            Text(text = "Aucun Voyage à afficher.")
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Calculate trip summary
+            if (nextTrip != null) {
+                val tripSummary = remember(nextTrip, places, expenses) {
+                    getTripSummary(nextTrip, places, expenses)
+                }
+
+                SectionHeader(
+                    title = "Prochain Voyage",
+                    onActionClick = { onViewDetailTrip(nextTrip.id) },
+                )
+
+                Image(
+                    painter = painterResource(
+                        id = nextTrip.imageResId ?: default_image,
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(RoundedCornerShape(10.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                TripSummaryCard(
+                    remainingBudget = tripSummary.remainingBudget,
+                    visitedPlaces = tripSummary.visitedPlaces,
+                    totalPlaces = tripSummary.totalPlaces,
+                    durationDays = nextTrip.durationDays,
+                    currency = nextTrip.currency
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                SectionHeader(
+                    title = "Météo à ${nextTrip.destination}",
+                    actionText = "Voir plus",
+                    onActionClick = { onViewWeather() },
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                ) {
+                    CurrentWeatherGeneralCard(
+                        weather = DestinationWeather(
+                            locationLabel = nextTrip.destination,
+                            currentTemp = 25,
+                            feelsLike = 28,
+                            humidity = 60,
+                            windSpeed = 5,
+                            dailyForecast = listOf(),
+                            hourlyForecast = listOf(),
+                            tips = listOf(),
+                            condition = "Ensoleillé",
+                        )
+                    )
+                }
+            } else {
+                SectionHeader(
+                    title = "Prochain Voyage",
+                )
+                Text(
+                    text = "Aucun Voyage prévu.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
+
+            SectionHeader(
+                title = "Actions rapides"
+            )
+
+            Spacer(
+                modifier = Modifier.height(10.dp)
+            )
+
+            QuickActionsCard(
+                onAddATrip = onAddATrip,
+                onAddPlace = onAddPlace,
+                onAddExpense = onAddExpense,
+                onAddPhoto = onAddPhoto,
+            )
+
+            Spacer(
+                modifier = Modifier.height(16.dp)
+            )
+
+            SectionHeader(
+                title = "Mes voyages",
+                actionText = "Voir tout",
+                onActionClick = onViewAllTrips
+            )
+
+            if (lastTrip != null) {
+                TripListItem(
+                    trip = lastTrip,
+                    onClick = { onViewDetailTrip(lastTrip.id) },
+                )
+            } else {
+                Text(text = "Aucun Voyage à afficher.")
+            }
         }
     }
 }
