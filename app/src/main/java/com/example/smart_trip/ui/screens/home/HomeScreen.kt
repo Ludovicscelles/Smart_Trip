@@ -6,23 +6,16 @@ import androidx.compose.foundation.Image
 import  androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.smart_trip.ui.theme.PaleGray
 import androidx.compose.runtime.remember
-import com.example.smart_trip.R.drawable.logo_smarttrip
-import com.example.smart_trip.R.drawable.notification_picto
 import com.example.smart_trip.R.drawable.default_image
 import com.example.smart_trip.data.expenses
 import com.example.smart_trip.data.places
@@ -30,12 +23,15 @@ import com.example.smart_trip.data.trips
 import com.example.smart_trip.model.DestinationWeather
 import com.example.smart_trip.ui.components.CurrentWeatherGeneralCard
 import com.example.smart_trip.ui.components.QuickActionsCard
+import com.example.smart_trip.ui.components.ScreenTitle
 import com.example.smart_trip.ui.components.SectionHeader
+import com.example.smart_trip.ui.components.SmartTripTopAppBar
 import com.example.smart_trip.ui.components.TripSummaryCard
 import com.example.smart_trip.utils.getTripSummary
 import com.example.smart_trip.ui.components.TripListItem
 import com.example.smart_trip.utils.getLastCompletedTrip
 import com.example.smart_trip.utils.getNextTrip
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -56,56 +52,30 @@ fun HomeScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = PaleGray,
+        topBar = {
+            SmartTripTopAppBar(
+                onNotificationClick = { /* Handle notification click */ },
+                onBackClick = null,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
     ) { innerPadding ->
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(PaleGray)
+                .consumeWindowInsets(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp)
         ) {
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(
-                        id = logo_smarttrip
-                    ),
-                    contentDescription = "Logo SmartTrip",
-                    modifier = Modifier
-                        .height(50.dp),
-                    contentScale = ContentScale.Fit
-                )
-                Image(
-                    painter = painterResource(
-                        id = notification_picto
-                    ),
-                    contentDescription = "Notifications",
-                    modifier = Modifier
-                        .height(30.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
             Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "Bonjour Lucie !",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
 
+            ScreenTitle(
+                title = "Bonjour Lucie",
+                subTitle = "Prête pour votre prochaine aventure ?"
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Prête pour la prochaine aventure ?",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color.Gray
-            )
+
             Spacer(modifier = Modifier.height(20.dp))
 
             // Calculate trip summary
@@ -146,7 +116,7 @@ fun HomeScreen(
                 SectionHeader(
                     title = "Météo à ${nextTrip.destination}",
                     actionText = "Voir plus",
-                    onActionClick = { onViewWeather() },
+                    onActionClick = onViewWeather
                 )
 
                 Box(
@@ -213,7 +183,11 @@ fun HomeScreen(
                     onClick = { onViewDetailTrip(lastTrip.id) },
                 )
             } else {
-                Text(text = "Aucun Voyage à afficher.")
+                Text(
+                    text = "Aucun voyage terminé.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
